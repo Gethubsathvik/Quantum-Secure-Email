@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Contacts - Quantum secure mail{% endblock %}
+{% block content %}
+<div class="bar">
+  <h1>Contacts</h1>
+  <a class="button" href="{{ url_for('contacts', refresh=1) }}">Check for key requests</a>
+</div>
+
+<section class="card">
+  <h2>Your fingerprint</h2>
+  <p class="fp">{{ mine.short_fingerprint() }}</p>
+  <p class="hint">Read this to your contact over a phone call or in person. They should see the same code before they accept your key.</p>
+  <a class="button" href="{{ url_for('my_key') }}">Download my public key</a>
+</section>
+
+{% if offers %}
+<section class="card">
+  <h2>Key requests</h2>
+  {% for o in offers %}
+  <div class="offer {{ o.state }}">
+    <p><strong>{{ o.entry.offer.address }}</strong>
+      {% if o.state == 'changed' %}<span class="badge bad">Key changed</span>{% else %}<span class="badge info">New contact</span>{% endif %}</p>
+    <p class="fp">{{ o.entry.offer.short_fingerprint() }}</p>
+    {% if not o.claimed_matches %}
+      <div class="security bad">The From address on this e-mail does not match the key's address. It cannot be accepted.</div>
+    {% else %}
+    {% if o.state == 'changed' %}
+      <div class="security bad">You already have a different key saved for this address. This could be an attack. Verify by phone before replacing.</div>
+    {% endif %}
+    <form method="post" action="{{ url_for('accept_key') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="msg_id" value="{{ o.entry.msg_id }}">
+      <label class="check"><input type="checkbox" name="verified" value="yes"> I confirmed this fingerprint with {{ o.entry.offer.address }} by phone or in person</label>
+      {% if o.state == 'changed' %}
+      <label class="check"><input type="checkbox" name="force" value="yes"> Replace their saved key</label>
+      {% else %}
+      <label class="check"><input type="checkbox" name="reply" value="yes" checked> Send my key back to them</label>
+      {% endif %}
+      <button type="submit" class="primary">Accept key</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Saved contacts</h2>
+  {% if contacts %}
+  <ul class="list">
+    {% for c in contacts %}
+    <li><div class="rowlink"><span class="from">{{ c.address }}</span><span class="fp small">{{ c.short_fingerprint() }}</span></div></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No contacts yet.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Send them your key</h2>
+  <form method="post" action="{{ url_for('send_key') }}" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>E-mail address <input name="to" type="email" required placeholder="friend@example.com"></label>
+    <button type="submit" class="primary">E-mail my key</button>
+  </form>
+  <p class="hint">They need this client too. When they accept and send theirs back, it appears above as a key request.</p>
+</section>
+
+<section class="card">
+  <h2>Add a key manually</h2>
+  <form method="post" action="{{ url_for('import_key') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Key file <input type="file" name="file"></label>
+    <label>Or paste the key <textarea name="bundle" rows="4"></textarea></label>
+    <label class="check"><input type="checkbox" name="verified" value="yes"> I verified the fingerprint with this person</label>
+    <label class="check"><input type="checkbox" name="force" value="yes"> Replace an existing key for this address</label>
+    <button type="submit">Add contact</button>
+  </form>
+</section>
+{% endblock %}

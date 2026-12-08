@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qsemail"
+version = "0.1.0"
+description = "Quantum Secure Email client - hybrid post-quantum end-to-end encrypted e-mail (MVP)"
+requires-python = ">=3.10"
+dependencies = ["cryptography>=42", "pqcrypto>=1.0.0", "flask>=3"]
+
+[project.scripts]
+qse = "qsemail.cli:main"
+
+[tool.setuptools]
+packages = ["qsemail"]
+
+[tool.setuptools.package-data]
+qsemail = ["templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

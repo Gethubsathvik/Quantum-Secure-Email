@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Unlock - Quantum secure mail{% endblock %}
+{% block content %}
+<section class="card narrow-card">
+  <h1>Unlock</h1>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Account
+      <select name="address">{% for a in accounts %}<option value="{{ a }}">{{ a }}</option>{% endfor %}</select>
+    </label>
+    <label>Password <input name="password" type="password" required autofocus></label>
+    <button type="submit" class="primary">Unlock</button>
+  </form>
+  <p class="muted"><a href="{{ url_for('setup') }}">Add another account</a></p>
+</section>
+{% endblock %}

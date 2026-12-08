@@ -1,0 +1,8 @@
+cryptography>=42
+pqcrypto>=1.0.0
+flask>=3
+
+# test-only
+pytest>=8
+aiosmtpd>=1.4
+pymap>=0.36

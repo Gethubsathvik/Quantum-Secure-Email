@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Set up - Quantum secure mail{% endblock %}
+{% block content %}
+<section class="card narrow-card">
+  <h1>Set up your account</h1>
+  <p class="muted">Your keys are generated on this computer and locked with your password. The mail provider never sees them.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Your e-mail address <input name="address" type="email" required value="{{ form.get('address', '') }}" placeholder="name@gmail.com"></label>
+    <div class="row">
+      <label>Choose a password <input name="password" type="password" minlength="8" required></label>
+      <label>Repeat password <input name="password2" type="password" minlength="8" required></label>
+    </div>
+    <p class="hint">This password unlocks your private keys. If you forget it, your keys cannot be recovered.</p>
+
+    <h2>Connect your mailbox</h2>
+    {% set cfg = {'smtp_host': '', 'smtp_port': 587, 'smtp_security': 'starttls', 'imap_host': '', 'imap_port': 993, 'imap_security': 'ssl', 'username': ''} %}
+    {% include "_mailfields.html" %}
+    <label>App password for your mailbox <input name="mailpw" type="password" autocomplete="off"></label>
+    <p class="hint">Stored encrypted under your password. Leave blank to add it later in Settings.</p>
+    <button type="submit" class="primary">Create account</button>
+  </form>
+  {% if sess and not sess.unlocked %}<p class="muted"><a href="{{ url_for('login') }}">I already have an account</a></p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Settings - Quantum secure mail{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<section class="card">
+  <h2>Mailbox connection</h2>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="action" value="save">
+    {% include "_mailfields.html" %}
+    <label>New mailbox app password <input name="mailpw" type="password" autocomplete="off" placeholder="{{ 'saved - leave blank to keep' if has_mailpw else 'not set' }}"></label>
+    <label>Your account password <input name="account_password" type="password" autocomplete="off"></label>
+    <p class="hint">Needed only when you change the mailbox app password. It is stored encrypted under your account password.</p>
+    <button type="submit" class="primary">Save</button>
+  </form>
+  <form method="post" class="spaced">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="action" value="test">
+    <button type="submit">Test connection</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Encryption</h2>
+  <p>Key exchange X25519 + ML-KEM-768. Signatures Ed25519 + ML-DSA-65. Content AES-256-GCM.</p>
+  <p class="fp">{{ mine.short_fingerprint() }}</p>
+</section>
+{% endblock %}

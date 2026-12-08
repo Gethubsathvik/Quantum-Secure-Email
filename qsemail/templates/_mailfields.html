@@ -1,0 +1,32 @@
+<fieldset class="mailfields">
+  <label>Mail provider
+    <select name="provider" id="provider">
+      {% for key, p in providers.items() %}
+      <option value="{{ key }}"
+        data-smtp-host="{{ p.smtp_host }}" data-smtp-port="{{ p.smtp_port }}" data-smtp-security="{{ p.smtp_security }}"
+        data-imap-host="{{ p.imap_host }}" data-imap-port="{{ p.imap_port }}" data-imap-security="{{ p.imap_security }}"
+        data-help="{{ p.help }}">{{ p.label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <p class="hint" id="provider-help"></p>
+  <div class="row">
+    <label>SMTP server <input name="smtp_host" id="smtp_host" value="{{ cfg.smtp_host }}"></label>
+    <label class="narrow">Port <input name="smtp_port" id="smtp_port" value="{{ cfg.smtp_port }}"></label>
+    <label class="narrow">Security
+      <select name="smtp_security" id="smtp_security">
+        {% for v in ['starttls', 'ssl', 'none'] %}<option value="{{ v }}" {{ 'selected' if cfg.smtp_security == v }}>{{ v }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="row">
+    <label>IMAP server <input name="imap_host" id="imap_host" value="{{ cfg.imap_host }}"></label>
+    <label class="narrow">Port <input name="imap_port" id="imap_port" value="{{ cfg.imap_port }}"></label>
+    <label class="narrow">Security
+      <select name="imap_security" id="imap_security">
+        {% for v in ['ssl', 'none'] %}<option value="{{ v }}" {{ 'selected' if cfg.imap_security == v }}>{{ v }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <label>Login name <input name="username" value="{{ cfg.username }}" placeholder="usually your e-mail address"></label>
+</fieldset>

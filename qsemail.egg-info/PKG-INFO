@@ -1,0 +1,8 @@
+Metadata-Version: 2.4
+Name: qsemail
+Version: 0.1.0
+Summary: Quantum Secure Email client - hybrid post-quantum end-to-end encrypted e-mail (MVP)
+Requires-Python: >=3.10
+Requires-Dist: cryptography>=42
+Requires-Dist: pqcrypto>=1.0.0
+Requires-Dist: flask>=3

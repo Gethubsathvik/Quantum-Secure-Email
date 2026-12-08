@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ m.subject }} - Quantum secure mail{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('inbox') }}">&larr; Inbox</a></p>
+<article class="card">
+  <h1>{{ m.subject }}</h1>
+  <p class="meta">From <strong>{{ m.sender }}</strong> to {{ m.to|join(', ') }}<br>{{ m.sent_at[:16].replace('T', ' ') }} UTC</p>
+
+  {% if m.status == 'valid' %}
+    <div class="security ok"><strong>Verified.</strong> Ed25519 and ML-DSA-65 signatures both match the key you saved for {{ m.sender }}.</div>
+  {% elif m.status == 'unknown-sender' %}
+    <div class="security warn"><strong>Sender not verified.</strong> You have no saved key for {{ m.sender }}, so the signature could not be checked. Exchange keys in Contacts first.</div>
+  {% elif m.status == 'recipient-mismatch' %}
+    <div class="security bad"><strong>Warning.</strong> {{ m.detail }}</div>
+  {% else %}
+    <div class="security bad"><strong>Do not trust this message.</strong> {{ m.detail }}</div>
+  {% endif %}
+
+  <pre class="body">{{ m.body }}</pre>
+
+  {% if m.attachments %}
+  <h2>Attachments</h2>
+  <ul class="files">
+    {% for name, data in m.attachments %}
+    <li><a class="button" href="{{ url_for('attachment', msg_id=msg_id, n=loop.index0) }}">{{ name }}</a> <span class="muted">{{ data|length }} bytes</span></li>
+    {% endfor %}
+  </ul>
+  <p class="hint">Attachments are never opened automatically. Scan files before opening them.</p>
+  {% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Inbox - Quantum secure mail{% endblock %}
+{% block content %}
+<div class="bar">
+  <h1>Inbox</h1>
+  <a class="button" href="{{ url_for('inbox', refresh=1) }}">Refresh</a>
+</div>
+{% if not entries %}
+  <div class="card empty">
+    <h2>No encrypted mail yet</h2>
+    <p class="muted">Exchange keys with someone in Contacts, then write to them. Only messages sent with this client appear here.</p>
+  </div>
+{% else %}
+<ul class="list">
+  {% for e in entries %}
+  <li>
+    {% if e.kind == 'message' and e.message %}
+      {% set m = e.message %}
+      <a class="rowlink" href="{{ url_for('message', msg_id=e.msg_id) }}">
+        <span class="from">{{ 'Me' if m.sender == me else m.sender }}</span>
+        <span class="subject">{{ m.subject }}</span>
+        {% if m.status == 'valid' %}<span class="badge ok">Verified</span>
+        {% elif m.status == 'unknown-sender' %}<span class="badge warn">Unverified sender</span>
+        {% elif m.status == 'recipient-mismatch' %}<span class="badge bad">Addressed to someone else</span>
+        {% elif m.status == 'sender-key-mismatch' %}<span class="badge bad">Key mismatch</span>
+        {% else %}<span class="badge bad">Bad signature</span>{% endif %}
+        {% if m.attachments %}<span class="clip">{{ m.attachments|length }} file{{ 's' if m.attachments|length != 1 }}</span>{% endif %}
+        <span class="date">{{ m.sent_at[:16].replace('T', ' ') }}</span>
+      </a>
+    {% elif e.kind == 'key' and e.offer %}
+      <a class="rowlink" href="{{ url_for('contacts') }}">
+        <span class="from">{{ e.offer.address }}</span>
+        <span class="subject">Wants to exchange public keys</span>
+        <span class="badge info">Key request</span>
+      </a>
+    {% else %}
+      <div class="rowlink dim">
+        <span class="from">{{ e.header_from or 'Unknown' }}</span>
+        <span class="subject">Could not be opened</span>
+        <span class="badge bad">Unreadable</span>
+      </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
