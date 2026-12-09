@@ -38,6 +38,76 @@ Built only with free, open-source software (Python, Flask, `cryptography`, `pqcr
 
 ---
 
+## 🔢 Algorithms Used
+
+| Category | Algorithm | Standard | Role |
+|----------|-----------|----------|------|
+| **Classical Key Exchange** | X25519 | RFC 7748 | Ephemeral ECDH shared secret |
+| **Post-Quantum KEM** | ML-KEM-768 | FIPS 203 | Lattice-based key encapsulation |
+| **Key Derivation** | HKDF-SHA256 | RFC 5869 | Derive key-encryption keys from shared secrets |
+| **Symmetric Encryption** | AES-256-GCM | NIST SP 800-38D | Authenticated encryption of message body |
+| **Classical Signature** | Ed25519 | RFC 8032 | EdDSA digital signatures |
+| **Post-Quantum Signature** | ML-DSA-65 | FIPS 204 | Module-lattice digital signatures |
+| **Hashing / Fingerprints** | SHA3-256 | FIPS 202 | Keccak sponge-based message fingerprints |
+| **Password Key Derivation** | scrypt (N=2¹⁵) | — | Memory-hard KDF for encrypted key storage |
+
+**Hybrid property:** Every operation pairs a classical algorithm with a post-quantum algorithm. An attacker must break **both** to read or forge a message.
+
+---
+
+## 🧮 Mathematical Formulas
+
+### 1. Hybrid Key Encapsulation (per recipient)
+```
+ss_x = X25519.DH(eph_sk, recipient.x25519_pub)      // classical ECDH secret
+ss_k = ML-KEM-768.Decaps(recipient.mlkem_sk, kem_ct) // PQC shared secret
+kek  = HKDF-SHA256(ss_x || ss_k, salt=None,
+                   info = KEK_INFO || eph_pub || kem_ct || r_x || r_k, 32)
+```
+Both shared secrets are combined through HKDF; an attacker must recover both `ss_x` and `ss_k`.
+
+### 2. Message Envelope (sign-then-encrypt)
+```
+signed  = {v, message_id, from, to[], sent_at, subject, body, attachments}
+sigs    = { Ed25519.Sign(SIG_CONTEXT || 0x00 || canonical(signed)),
+            ML-DSA-65.Sign(mldsa_sk, canonical(signed), SIG_CONTEXT) }
+cek     = random 256-bit content key
+ct      = AES-256-GCM.Encrypt(cek, nonce_body, canonical({signed, sigs}), AAD)
+wrapped = AES-256-GCM.Encrypt(kek, nonce_wrap, cek, AAD || fingerprint)
+```
+
+### 3. AES-256-GCM Authenticated Encryption
+```
+C = E_k(ctr) ⊕ P                                      // counter-mode XOR
+T = GHASH(H, AAD || C || len(AAD) || len(C)) ⊕ E_k(J0) // authentication tag
+```
+Provides confidentiality (AES-CTR) and integrity (GMAC/GHASH) in one pass.
+
+### 4. Canonical Encoding (deterministic serialization)
+```
+canonical(obj) = json.dumps(obj, sort_keys=True, separators=(",", ":"),
+                            ensure_ascii=False).encode("utf-8")
+```
+Used for signing and as AEAD associated data so byte-for-byte identical inputs produce identical signatures/tags.
+
+### 5. Key Fingerprint
+```
+fp = SHA3-256( len(address) || address ||
+               len(x25519_pk) || x25519_pk ||
+               len(ed25519_pk) || ed25519_pk ||
+               len(mlkem768_pk) || mlkem768_pk ||
+               len(mldsa65_pk) || mldsa65_pk )
+```
+Length-prefixed concatenation prevents ambiguity attacks across field boundaries.
+
+### 6. scrypt Password Hardening
+```
+derived_key = scrypt(password, salt, N=2¹⁵, r=8, p=1, dklen=32)
+```
+Memory-hard KDF; the high `N` parameter makes brute-force and GPU/ASIC attacks costly.
+
+---
+
 ## 🚀 Quick Start
 
 ### Installation
@@ -246,15 +316,15 @@ quantum-secure-email/
 
 | Document | Description |
 |----------|-------------|
-| [PRD.md](PRD.md) | 📋 Product Requirements Document |
-| [DESIGN.md](DESIGN.md) | 🎨 UI/UX Guidelines & Design System |
-| [TECH_STACK.md](TECH_STACK.md) | 🛠️ Complete Technology Inventory |
-| [TASKS.md](TASKS.md) | 📋 Development Roadmap & Task Tracker |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | 🏗️ System Architecture & Data Flows |
-| [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) | 📁 File-Based Storage Schema |
-| [API_DOCUMENTATION.md](API_DOCUMENTATION.md) | 📡 Python API, CLI, Web Endpoints |
-| [USER_FLOWS.md](USER_FLOWS.md) | 👤 Complete User Journey Maps |
-| [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md) | ✅ Definition of Done & Test Matrix |
+| [PRD.md](Doc/PRD.md) | 📋 Product Requirements Document |
+| [DESIGN.md](Doc/DESIGN.md) | 🎨 UI/UX Guidelines & Design System |
+| [TECH_STACK.md](Doc/TECH_STACK.md) | 🛠️ Complete Technology Inventory |
+| [TASKS.md](Doc/TASKS.md) | 📋 Development Roadmap & Task Tracker |
+| [ARCHITECTURE.md](Doc/ARCHITECTURE.md) | 🏗️ System Architecture & Data Flows |
+| [DATABASE_SCHEMA.md](Doc/DATABASE_SCHEMA.md) | 📁 File-Based Storage Schema |
+| [API_DOCUMENTATION.md](Doc/API_DOCUMENTATION.md) | 📡 Python API, CLI, Web Endpoints |
+| [USER_FLOWS.md](Doc/USER_FLOWS.md) | 👤 Complete User Journey Maps |
+| [ACCEPTANCE_CRITERIA.md](Doc/ACCEPTANCE_CRITERIA.md) | ✅ Definition of Done & Test Matrix |
 | [CHANGELOG.md](CHANGELOG.md) | 📝 Version History |
 
 ---
