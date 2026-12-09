@@ -38,7 +38,7 @@ Built only with free, open-source software (Python, Flask, `cryptography`, `pqcr
 
 ---
 
-## 🔢 Algorithms Used
+## 🔢 Algorithms
 
 | Category | Algorithm | Standard | Role |
 |----------|-----------|----------|------|
