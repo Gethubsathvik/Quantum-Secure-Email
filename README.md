@@ -351,7 +351,7 @@ python -m pytest tests/test_web_security.py -v
 
 ---
 
-## ⚠️ Limitations (Current MVP)
+## ⚠️ Limitations
 
 | Limitation | Details | Planned Fix |
 |------------|---------|-------------|
