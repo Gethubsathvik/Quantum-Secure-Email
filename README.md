@@ -55,59 +55,6 @@ Built only with free, open-source software (Python, Flask, `cryptography`, `pqcr
 
 ---
 
-## 🧮 Mathematical Formulas
-
-### 1. Hybrid Key Encapsulation (per recipient)
-```
-ss_x = X25519.DH(eph_sk, recipient.x25519_pub)      // classical ECDH secret
-ss_k = ML-KEM-768.Decaps(recipient.mlkem_sk, kem_ct) // PQC shared secret
-kek  = HKDF-SHA256(ss_x || ss_k, salt=None,
-                   info = KEK_INFO || eph_pub || kem_ct || r_x || r_k, 32)
-```
-Both shared secrets are combined through HKDF; an attacker must recover both `ss_x` and `ss_k`.
-
-### 2. Message Envelope (sign-then-encrypt)
-```
-signed  = {v, message_id, from, to[], sent_at, subject, body, attachments}
-sigs    = { Ed25519.Sign(SIG_CONTEXT || 0x00 || canonical(signed)),
-            ML-DSA-65.Sign(mldsa_sk, canonical(signed), SIG_CONTEXT) }
-cek     = random 256-bit content key
-ct      = AES-256-GCM.Encrypt(cek, nonce_body, canonical({signed, sigs}), AAD)
-wrapped = AES-256-GCM.Encrypt(kek, nonce_wrap, cek, AAD || fingerprint)
-```
-
-### 3. AES-256-GCM Authenticated Encryption
-```
-C = E_k(ctr) ⊕ P                                      // counter-mode XOR
-T = GHASH(H, AAD || C || len(AAD) || len(C)) ⊕ E_k(J0) // authentication tag
-```
-Provides confidentiality (AES-CTR) and integrity (GMAC/GHASH) in one pass.
-
-### 4. Canonical Encoding (deterministic serialization)
-```
-canonical(obj) = json.dumps(obj, sort_keys=True, separators=(",", ":"),
-                            ensure_ascii=False).encode("utf-8")
-```
-Used for signing and as AEAD associated data so byte-for-byte identical inputs produce identical signatures/tags.
-
-### 5. Key Fingerprint
-```
-fp = SHA3-256( len(address) || address ||
-               len(x25519_pk) || x25519_pk ||
-               len(ed25519_pk) || ed25519_pk ||
-               len(mlkem768_pk) || mlkem768_pk ||
-               len(mldsa65_pk) || mldsa65_pk )
-```
-Length-prefixed concatenation prevents ambiguity attacks across field boundaries.
-
-### 6. scrypt Password Hardening
-```
-derived_key = scrypt(password, salt, N=2¹⁵, r=8, p=1, dklen=32)
-```
-Memory-hard KDF; the high `N` parameter makes brute-force and GPU/ASIC attacks costly.
-
----
-
 ## 🚀 Quick Start
 
 ### Installation
